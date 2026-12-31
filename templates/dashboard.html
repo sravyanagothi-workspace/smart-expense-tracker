@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h2>Welcome, {{ user_name }}</h2>
+
+    <h3>Total Expenses: ₹{{ total_expenses }}</h3>
+    <h3>Monthly Budget: ₹{{ monthly_budget }}</h3>
+<h3>Remaining Amount: ₹{{ remaining_amount }}</h3>
+
+    <a href="/add-expense">Add Expense</a><br><br>
+    <a href="/budget">Set Monthly Budget</a><br><br>
+
+    <form method="GET">
+    <input type="text" name="search" placeholder="Search expenses" value="{{ search }}">
+
+    <select name="category_id">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+            <option value="{{ category[0] }}"
+                {% if category[0]|string == selected_category %}selected{% endif %}>
+                {{ category[1] }}
+            </option>
+        {% endfor %}
+    </select>
+<select name="sort">
+    <option value="date_desc">Newest First</option>
+    <option value="date_asc">Oldest First</option>
+    <option value="amount_desc">Highest Amount</option>
+    <option value="amount_asc">Lowest Amount</option>
+</select>
+    <button type="submit">Filter</button>
+    <a href="/dashboard">Clear</a>
+</form>
+<br>
+    <h3>Your Expenses</h3>
+
+    <table border="1">
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Note</th>
+            <th>Action</th>
+        </tr>
+
+        {% for expense in expenses %}
+        <tr>
+            <td>{{ expense[1] }}</td>
+            <td>{{ expense[2] }}</td>
+            <td>₹{{ expense[3] }}</td>
+            <td>{{ expense[4] }}</td>
+            <td>{{ expense[5] }}</td>
+            <td>
+    <a href="/edit-expense/{{ expense[0] }}">Edit</a>
+    <a href="/delete-expense/{{ expense[0] }}">Delete</a>
+</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <h3>Top 5 Expenses</h3>
+<ol>
+    {% for expense in top_expenses %}
+        <li>{{ expense[1] }} - ₹{{ expense[3] }}</li>
+    {% endfor %}
+</ol>
+<h3>Category-wise Expenses</h3>
+<canvas id="categoryChart" width="400" height="400"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const categoryData = {{ category_chart | tojson }};
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "pie",
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                data: Object.values(categoryData)
+            }]
+        }
+    });
+</script>
+<a href="/export-csv">Download CSV</a>
+<br><br>
+    <a href="/logout">Logout</a>
+</body>
+</html>
